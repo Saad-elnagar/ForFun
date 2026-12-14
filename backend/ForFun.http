@@ -1,0 +1,14 @@
+@baseurl = http://localhost:5001
+
+### Get all products
+GET {{baseurl}}/Product/GetAll
+Accept: application/json
+
+###
+
+POST {{baseurl}}/Product
+Content-Type: application/json
+
+{
+  "name": "product_3"
+}

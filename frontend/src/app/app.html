@@ -1,0 +1,96 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="ForFun products home">
+      <span class="brand-mark">F</span>
+      <span>ForFun<span class="brand-caption">PRODUCTS</span></span>
+    </a>
+    <span class="connection" [attr.data-status]="apiStatus()" role="status" aria-live="polite">
+      <span class="status-dot"></span>
+      {{ apiStatus() === 'checking' ? 'Checking API…' : apiStatus() === 'connected' ? 'API connected' : 'API unavailable' }}
+    </span>
+  </header>
+
+  <section class="intro">
+    <p class="eyebrow">INVENTORY</p>
+    <h1>Your products,<br><span>all in one place.</span></h1>
+    <p class="intro-copy">Create, update, and organize your product catalog.</p>
+  </section>
+
+  <section class="workspace" aria-label="Product management">
+    <form class="form-card" [formGroup]="productForm" (ngSubmit)="saveProduct()">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">{{ editingId() === null ? 'NEW ITEM' : 'UPDATE ITEM' }}</p>
+          <h2>{{ editingId() === null ? 'Add a product' : 'Edit product' }}</h2>
+        </div>
+        <span class="form-icon" aria-hidden="true">{{ editingId() === null ? '+' : '✎' }}</span>
+      </div>
+
+      <label for="product-name">Product name</label>
+      <input id="product-name" formControlName="name" type="text" maxlength="200"
+             placeholder="e.g. Everyday backpack" autocomplete="off">
+      @if (productForm.controls.name.touched && productForm.controls.name.invalid) {
+        <p class="field-error">
+          @if (productForm.controls.name.hasError('required')) {
+            Enter a product name.
+          } @else if (productForm.controls.name.hasError('pattern')) {
+            Product name cannot contain only spaces.
+          } @else {
+            Product names must be 200 characters or fewer.
+          }
+        </p>
+      }
+
+      <button class="button button-primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : editingId() === null ? 'Add product' : 'Save changes' }}
+      </button>
+      @if (editingId() !== null) {
+        <button class="button button-text" type="button" (click)="cancelEdit()">Cancel edit</button>
+      }
+      @if (successMessage()) {
+        <p class="notice success" role="status">{{ successMessage() }}</p>
+      }
+      @if (errorMessage()) {
+        <p class="notice error" role="alert">{{ errorMessage() }}</p>
+      }
+    </form>
+
+    <section class="list-card" aria-labelledby="list-title">
+      <div class="list-heading">
+        <div>
+          <p class="eyebrow">YOUR CATALOG</p>
+          <h2 id="list-title">Products <span class="count">{{ products().length }}</span></h2>
+        </div>
+        <button class="button button-light" type="button" (click)="loadProducts()" [disabled]="loading()">
+          <span aria-hidden="true">↻</span> Refresh
+        </button>
+      </div>
+
+      @if (loading()) {
+        <p class="empty-state">Loading products…</p>
+      } @else if (products().length === 0) {
+        <p class="empty-state">Your catalog is empty. Add your first product above.</p>
+      } @else {
+        <div class="product-list">
+          @for (product of products(); track product.id) {
+            <article class="product-row">
+              <span class="product-symbol" aria-hidden="true">{{ product.name.charAt(0).toUpperCase() }}</span>
+              <div class="product-info">
+                <p class="product-name">{{ product.name }}</p>
+                <p class="product-id">Product #{{ product.id }}</p>
+              </div>
+              <div class="actions">
+                <button class="icon-button" type="button" [attr.aria-label]="'Edit ' + product.name"
+                        title="Edit product" (click)="editProduct(product)">✎</button>
+                <button class="icon-button delete" type="button" [attr.aria-label]="'Delete ' + product.name"
+                        title="Delete product" (click)="deleteProduct(product)">×</button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </section>
+
+  <footer>ForFun <span>·</span> Simple product management</footer>
+</main>
